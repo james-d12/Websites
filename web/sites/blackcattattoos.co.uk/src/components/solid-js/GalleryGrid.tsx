@@ -1,4 +1,4 @@
-import { createSignal, For, Show, createMemo, onMount } from "solid-js";
+import { createSignal, For, Show, createMemo, onSettled } from "solid-js";
 
 export type GallerySlide = {
   image: string;
@@ -35,11 +35,27 @@ export function GalleryGrid(props: { slides: GallerySlide[] }) {
     }
   };
 
-  onMount(() => {
+  const uniqueCategories = createMemo(
+    () =>
+      Array.from(
+        new Set(
+          props.slides
+            .filter((s) => s.category !== null)
+            .filter((s) => s.category !== "")
+            .map((slide) => slide.category),
+        ),
+      ).sort() as string[],
+  );
+
+  const shouldShowCategoryDropdown = createMemo(
+    () => uniqueCategories().length > 1,
+  );
+
+  onSettled(() => {
     const params = new URLSearchParams(window.location.search);
     const styleParam = params.get("style")?.toString() ?? "";
 
-    const isStyleInCategories = uniqueCategories.includes(styleParam ?? "");
+    const isStyleInCategories = uniqueCategories().includes(styleParam ?? "");
 
     if (styleParam !== "" && isStyleInCategories) {
       setSelectedCategory(styleParam);
@@ -63,20 +79,9 @@ export function GalleryGrid(props: { slides: GallerySlide[] }) {
   const nextSlide = () =>
     setCurrent((prev) => (prev === filteredSlides().length - 1 ? 0 : prev + 1));
 
-  const uniqueCategories = Array.from(
-    new Set(
-      props.slides
-        .filter((s) => s.category !== null)
-        .filter((s) => s.category !== "")
-        .map((slide) => slide.category),
-    ),
-  ).sort() as string[];
-
-  const shouldShowCategoryDropdown = uniqueCategories.length > 1;
-
   return (
     <>
-      <Show when={shouldShowCategoryDropdown}>
+      <Show when={shouldShowCategoryDropdown()}>
         <div class="flex justify-center pb-10 relative">
           <div class="w-3/4 relative md:w-1/2 lg:w-1/3">
             <button
@@ -114,7 +119,7 @@ export function GalleryGrid(props: { slides: GallerySlide[] }) {
                 >
                   All
                 </li>
-                <For each={uniqueCategories}>
+                <For each={uniqueCategories()}>
                   {(category) => (
                     <li
                       class={`px-4 py-3 cursor-pointer hover:bg-red transition ${

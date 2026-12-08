@@ -12,11 +12,14 @@ export function Carousel(props: { slides: CarouselSlide[] }) {
     setCurrent((prev) => (prev === slides().length - 1 ? 0 : prev + 1));
 
   // Prevent background scroll when fullscreen
-  createEffect(() => {
-    if (isFullscreen()) document.body.classList.add("overflow-hidden");
-    else document.body.classList.remove("overflow-hidden");
-    return () => document.body.classList.remove("overflow-hidden");
-  });
+  createEffect(
+    () => isFullscreen(),
+    (fullscreen) => {
+      if (fullscreen) document.body.classList.add("overflow-hidden");
+      else document.body.classList.remove("overflow-hidden");
+      return () => document.body.classList.remove("overflow-hidden");
+    },
+  );
 
   return (
     <>
@@ -81,11 +84,13 @@ export function Carousel(props: { slides: CarouselSlide[] }) {
               {(_, idx) => (
                 <button
                   onClick={() => setCurrent(idx())}
-                  classList={{
-                    "w-3 h-3 rounded-full": true,
-                    "bg-white": current() === idx(),
-                    "bg-gray-400": current() !== idx(),
-                  }}
+                  class={[
+                    "w-3 h-3 rounded-full",
+                    {
+                      "bg-white": current() === idx(),
+                      "bg-gray-400": current() !== idx(),
+                    },
+                  ]}
                 />
               )}
             </For>
