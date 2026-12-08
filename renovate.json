@@ -7,7 +7,9 @@
     "main"
   ],
   "minimumReleaseAge": "7 days",
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "prCreation": "not-pending",
   "prConcurrentLimit": 3,
   "automerge": false,
@@ -52,7 +54,7 @@
       ],
       "matchManagers": [
         "docker-compose",
-        "docker"
+        "dockerfile"
       ]
     }
   ]
