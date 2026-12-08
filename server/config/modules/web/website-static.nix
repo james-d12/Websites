@@ -11,7 +11,6 @@ let
     Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self';"
     Header always set X-Frame-Options "DENY"
     Header always set X-Content-Type-Options nosniff
-    Header always set X-XSS-Protection "1; mode=block"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Cross-Origin-Opener-Policy "same-origin"
     Header always set Cross-Origin-Embedder-Policy "unsafe-none"
@@ -49,8 +48,8 @@ in
       "rewrite"
       "expires"
     ];
-    services.httpd.sslProtocols = "All -SSLv2 -SSLv3 -TLSv1 -TLSv1.1";
-    services.httpd.sslCiphers = "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!eNULL:!LOW:!3DES:!MD5:!EXP:!PSK:!SRP:!DSS";
+    services.httpd.sslProtocols = lib.mkDefault "All -SSLv2 -SSLv3 -TLSv1 -TLSv1.1";
+    services.httpd.sslCiphers = lib.mkDefault "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!eNULL:!LOW:!3DES:!MD5:!EXP:!PSK:!SRP:!DSS";
 
     services.httpd.virtualHosts = lib.mkMerge (
       map (
@@ -80,17 +79,11 @@ in
 
                 RewriteEngine On
 
-                # Redirect HTTP directly to HTTPS non-www
-                RewriteCond %{HTTPS} off
-                RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge
-                RewriteRule ^ https://${site.name}%{REQUEST_URI} [R=301,L]
-
                 # Redirect HTTPS www → HTTPS non-www
                 RewriteCond %{HTTPS} on
                 RewriteCond %{HTTP_HOST} ^www\.${site.name}$ [NC]
                 RewriteRule ^ https://${site.name}%{REQUEST_URI} [R=301,L]
 
-                SSLEngine on
                 SSLHonorCipherOrder on
 
                 <IfModule mod_deflate.c>
@@ -123,7 +116,7 @@ in
 
     security.acme = {
       acceptTerms = true;
-      defaults.email = config.websites.email;
+      defaults.email = lib.mkDefault config.websites.email;
 
       certs = lib.listToAttrs (
         map (site: {
@@ -138,10 +131,6 @@ in
       );
     };
 
-    systemd.tmpfiles.rules = map (
-      site: "d ${site.documentRoot} 0775 wwwrun wwwrun -"
-    ) config.websites.sites;
-
     systemd.tmpfiles.settings = lib.mkMerge [
       (lib.listToAttrs (
         map (site: {
@@ -151,7 +140,7 @@ in
               d = {
                 user = "wwwrun";
                 group = "wwwrun";
-                mode = "0755";
+                mode = "0775";
               };
             };
           };

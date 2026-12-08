@@ -18,7 +18,7 @@ services:
   directus:
     image: directus/directus:11@sha256:eb326f679ae847c0a776f93b972761dc2ebe84980e0b9d274a6bc31cd62809f7
     ports:
-      - 8055:8055
+      - "127.0.0.1:8055:8055"
     volumes:
       - ./uploads:/directus/uploads
       - ./extensions:/directus/extensions
@@ -37,7 +37,7 @@ services:
       PUBLIC_URL: "https://cms.blackcattattoos.co.uk"
       ACCEPT_TERMS: "true"
       PROJECT_OWNER: "James Durban"
-      HSTS_ENABLED: "true"
+      HSTS_ENABLED: "false"
       USERS_ADMIN_ACCESS_LIMIT: "1"
       USERS_APP_ACCESS_LIMIT: "5"
       USERS_API_ACCESS_LIMIT: "10"
