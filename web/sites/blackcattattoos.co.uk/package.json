@@ -11,9 +11,10 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/solid-js": "^7.1.2",
-    "@directus/sdk": "^27.1.0",
+    "@astrojs/solid-js": "^8.0.0",
+    "@directus/sdk": "^27.2.0",
+    "@solidjs/web": "^2.0.5",
     "shared-ui": "workspace:*",
-    "solid-js": "^1.9.18"
+    "solid-js": "^2.0.5"
   }
 }
