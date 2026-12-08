@@ -8,15 +8,13 @@
 let
   defaultHeaders = ''
     Header always set Strict-Transport-Security "max-age=63072000; includeSubdomains;"
-    Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self';"
-    Header always set X-Frame-Options "DENY"
+    Header always set X-Frame-Options "SAMEORIGIN"
     Header always set X-Content-Type-Options nosniff
-    Header always set X-XSS-Protection "1; mode=block"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
-    Header always set Cross-Origin-Opener-Policy "same-origin"
     Header always set Cross-Origin-Embedder-Policy "unsafe-none"
     Header always set Cross-Origin-Resource-Policy "cross-origin"
     Header always set Permissions-Policy "accelerometer=(), autoplay=(), camera=(), clipboard-read=(), clipboard-write=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), screen-wake-lock=(), ambient-light-sensor=(), bluetooth=(), vr=(), xr-spatial-tracking=()"
+    Header always unset X-Powered-By
   '';
 in
 {
@@ -51,8 +49,8 @@ in
         "ssl"
       ];
 
-      sslProtocols = "All -SSLv2 -SSLv3 -TLSv1 -TLSv1.1";
-      sslCiphers = "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!eNULL:!LOW:!3DES:!MD5:!EXP:!PSK:!SRP:!DSS";
+      sslProtocols = lib.mkDefault "All -SSLv2 -SSLv3 -TLSv1 -TLSv1.1";
+      sslCiphers = lib.mkDefault "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!eNULL:!LOW:!3DES:!MD5:!EXP:!PSK:!SRP:!DSS";
     };
 
     services.httpd.virtualHosts = lib.mkMerge (
@@ -70,11 +68,10 @@ in
               ProxyPreserveHost On
               ProxyRequests Off
 
-              ProxyPass        / ${site.proxyTo} retry=0 timeout=300
+              ProxyPass        / ${site.proxyTo} retry=0 timeout=300 upgrade=websocket
               ProxyPassReverse / ${site.proxyTo}
 
               RequestHeader set X-Forwarded-Proto "https"
-              RequestHeader set X-Forwarded-Host "%{HTTP_HOST}s"
               RequestHeader set X-Forwarded-Port "443"
               RequestHeader set X-Forwarded-Ssl on
             ''
@@ -85,7 +82,7 @@ in
 
     security.acme = {
       acceptTerms = true;
-      defaults.email = config.websitesProxy.email;
+      defaults.email = lib.mkDefault config.websitesProxy.email;
 
       certs = lib.listToAttrs (
         map (site: {
