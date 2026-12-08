@@ -16,7 +16,7 @@ services:
       start_period: 30s
 
   directus:
-    image: directus/directus:11@sha256:eb326f679ae847c0a776f93b972761dc2ebe84980e0b9d274a6bc31cd62809f7
+    image: directus/directus:12@sha256:f197911d949a37d882f781b0381955b851c86625435014cd67bdaf3eabcff2a7
     ports:
       - 8055:8055
     volumes:
