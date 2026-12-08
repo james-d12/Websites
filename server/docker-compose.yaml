@@ -17,7 +17,7 @@ services:
       SSH_AUTH_SOCK: /ssh-agent
 
   vps-bootstrap:
-    image: nixos/nix@sha256:377d4887aca98f0dfa12971c1ea6d6a625a435d8b610d4c95a436843da6fbfd1
+    image: nixos/nix:latest@sha256:746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470
     container_name: nixos-fts
     working_dir: /flake
     tty: true
@@ -30,7 +30,7 @@ services:
     command: nix run github:nix-community/nixos-anywhere -- --flake .#vps --generate-hardware-config nixos-generate-config ./modules/hardware.nix root@$TARGET_HOST
 
   vps-deploy:
-    image: nixos/nix
+    image: nixos/nix:latest@sha256:746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470
     container_name: nixos-build
     working_dir: /flake
     tty: true
