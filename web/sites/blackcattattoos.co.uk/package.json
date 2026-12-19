@@ -11,7 +11,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/solid-js": "^8.0.0",
+    "@astrojs/solid-js": "^8.0.1",
     "@directus/sdk": "^27.2.0",
     "@solidjs/web": "^2.0.5",
     "shared-ui": "workspace:*",
